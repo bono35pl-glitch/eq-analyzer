@@ -1,0 +1,23 @@
+name: Build Windows EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: >
+          pyinstaller --noconfirm --clean --onefile --windowed --name EQAnalyzer
+          --collect-all soundfile --collect-all sounddevice
+          --exclude-module PyQt5 --exclude-module PyQt6 --exclude-module PySide2 --exclude-module PySide6
+          eq_analyzer.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EQAnalyzer-windows
+          path: dist/EQAnalyzer.exe
